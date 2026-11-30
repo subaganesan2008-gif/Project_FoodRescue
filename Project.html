@@ -1,0 +1,985 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FoodRescue</title>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:#f6faf7;color:#193528}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer;border:0}
+header{background:white;padding:18px 6%;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #e4eee7;position:sticky;top:0;z-index:10}
+.logo{font-size:23px;font-weight:bold;color:#176b45}
+nav{display:flex;align-items:center;gap:18px}
+nav a{text-decoration:none;color:#315443;font-size:14px;font-weight:bold}
+.btn{padding:12px 18px;border-radius:8px;font-weight:bold;margin:5px 4px 0 0}
+.green{background:#16794b;color:white}
+.light{background:#e7f4eb;color:#176b45}
+.white{background:white;color:#176b45}
+.container{max-width:1150px;margin:auto;padding:20px}
+.page{display:none}
+.page.active{display:block}
+.hero{background:linear-gradient(120deg,#103d2b,#258354);color:white;padding:65px 7%;border-radius:22px;margin:20px 0 35px}
+.hero h1{font-size:48px;max-width:650px;margin:18px 0;line-height:1.15}
+.hero p{color:#e0eee4;max-width:580px;line-height:1.7;margin-bottom:18px}
+.hero span{color:#c9ef8a}
+.heading{margin:30px 0 18px}
+.heading h2{margin-bottom:7px}
+.muted{color:#75877c;font-size:13px;line-height:1.6}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.card,.panel{background:white;border:1px solid #e4eee7;border-radius:15px;padding:20px;margin-bottom:16px}
+.card h3,.panel h3{margin:10px 0}
+.card p{font-size:13px;color:#718078;margin:8px 0;line-height:1.5}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}
+.step{background:white;padding:22px;border:1px solid #e4eee7;border-radius:14px}
+.step h3{margin:12px 0}
+.step p{color:#718078;font-size:13px;line-height:1.6}
+.auth{max-width:550px;margin:30px auto}
+.form{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.field{display:flex;flex-direction:column;gap:7px}
+.field.full{grid-column:1/-1}
+.field label{font-size:13px;font-weight:bold;color:#41584a}
+.field input,.field select,.field textarea{width:100%;padding:12px;border:1px solid #dce8df;border-radius:8px;outline:none;background:#fbfdfb}
+.field textarea{min-height:80px;resize:vertical}
+.field input:focus,.field textarea:focus,.field select:focus{border-color:#16794b}
+.tabs{display:flex;gap:9px;flex-wrap:wrap;margin:18px 0}
+.tab{background:white;border:1px solid #dce8df;padding:11px 15px;border-radius:8px}
+.tab.active{background:#103d2b;color:white}
+.hide{display:none!important}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:13px}
+.stat{background:white;padding:20px;border-radius:13px;border:1px solid #e4eee7}
+.stat strong{display:block;font-size:28px;margin:12px 0 5px}
+.stat small{color:#718078}
+.food-card{background:white;border:1px solid #e4eee7;border-radius:15px;overflow:hidden}
+.food-image{height:110px;background:#eaf6ed;display:grid;place-items:center;font-size:50px}
+.food-content{padding:17px}
+.food-content h3{margin:10px 0}
+.food-content p{font-size:13px;color:#718078;line-height:1.6;margin:6px 0}
+.badge{display:inline-block;background:#eaf6ed;color:#16794b;padding:6px 10px;border-radius:20px;font-size:11px;font-weight:bold}
+.location-info{background:#eff8f1;padding:14px;border-radius:10px;font-size:13px;line-height:1.7;margin:12px 0;overflow-wrap:anywhere}
+.chatbox{height:260px;overflow-y:auto;background:#f6faf7;border:1px solid #e4eee7;border-radius:12px;padding:12px;margin:14px 0}
+.message{background:#e5f4e9;padding:11px;border-radius:10px;max-width:80%;margin:8px 0;font-size:13px;overflow-wrap:anywhere}
+.message.mine{margin-left:auto;background:#e6edff}
+.message small{display:block;margin-top:5px;color:#718078}
+.chat-input{display:flex;gap:8px}
+.chat-input input{flex:1;min-width:0;padding:12px;border:1px solid #dce8df;border-radius:8px}
+.map{width:100%;height:250px;border:0;border-radius:12px;margin-top:12px}
+.toast{position:fixed;bottom:20px;right:20px;background:#103d2b;color:white;padding:15px 20px;border-radius:10px;display:none;z-index:20;max-width:320px;font-size:13px}
+footer{background:#103d2b;color:white;padding:25px;margin-top:50px;font-size:13px}
+a{color:#16794b}
+@media(max-width:800px){
+.cards,.steps{grid-template-columns:repeat(2,1fr)}
+.stats{grid-template-columns:repeat(2,1fr)}
+.hero h1{font-size:37px}
+}
+@media(max-width:550px){
+.cards,.steps,.form{grid-template-columns:1fr}
+.field.full{grid-column:auto}
+nav a:not(.cta){display:none}
+.hero{padding:35px 22px}
+.hero h1{font-size:34px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">♧ FoodRescue</div>
+    <nav>
+        <a href="#" onclick="page('home');return false">Home</a>
+        <a href="#" onclick="page('food');return false">Food Availability</a>
+        <a href="#" onclick="page('dashboard');return false">Dashboard</a>
+        <button id="logoutBtn" class="btn light hide" onclick="logout()">Logout</button>
+    </nav>
+</header>
+
+<main class="container">
+
+<!-- HOME -->
+<section id="home" class="page active">
+    <div class="hero">
+        <h1>Good food deserves a <span>second chance.</span></h1>
+        <p>FoodRescue connects food donors with NGOs to reduce food waste and distribute surplus food to people who need it.</p>
+
+        <button class="btn green" onclick="page('auth');setAuth('donor','register')">Register as Donor</button>
+        <button class="btn white" onclick="page('auth');setAuth('ngo','register')">Register as NGO</button>
+        <br>
+        <button class="btn white" onclick="page('auth');setAuth('donor','login')">Donor Login</button>
+        <button class="btn white" onclick="page('auth');setAuth('ngo','login')">NGO Login</button>
+    </div>
+
+    <div class="heading">
+        <h2>How FoodRescue Works</h2>
+        <p class="muted">Three simple steps to rescue surplus food.</p>
+    </div>
+
+    <div class="steps">
+        <div class="step">
+            <h3>01. Food Donor</h3>
+            <p>Register, add surplus food details and pickup location.</p>
+        </div>
+        <div class="step">
+            <h3>02. NGO</h3>
+            <p>Receive food notifications and accept suitable donations.</p>
+        </div>
+        <div class="step">
+            <h3>03. Delivery</h3>
+            <p>Communicate, check location and verify delivery using OTP.</p>
+        </div>
+    </div>
+</section>
+
+<!-- AUTH -->
+<section id="auth" class="page">
+    <div class="auth panel">
+        <div class="heading">
+            <h2 id="authTitle">Donor Registration</h2>
+            <p class="muted">Create your FoodRescue account.</p>
+        </div>
+
+        <div class="tabs">
+            <button id="donorMode" class="tab active" onclick="setAuth('donor',authMode)">Donor</button>
+            <button id="ngoMode" class="tab" onclick="setAuth('ngo',authMode)">NGO</button>
+        </div>
+
+        <form id="authForm" class="form">
+            <div class="field full" id="authNameWrap">
+                <label>Name / Organisation Name *</label>
+                <input id="authName" required placeholder="Enter your name">
+            </div>
+
+            <div class="field">
+                <label>Email *</label>
+                <input id="authEmail" type="email" required placeholder="Email">
+            </div>
+
+            <div class="field">
+                <label>Phone Number *</label>
+                <input id="authPhone" type="tel" pattern="[0-9]{10}" required placeholder="10-digit number">
+            </div>
+
+            <div class="field full" id="donorTypeWrap">
+                <label>Donor Type *</label>
+                <select id="authType">
+                    <option>Restaurant</option>
+                    <option>Hotel</option>
+                    <option>Event Organiser</option>
+                    <option>Household</option>
+                    <option>Supermarket</option>
+                    <option>Other</option>
+                </select>
+            </div>
+
+            <!-- REGISTRATION HAS ADDRESS ONLY -->
+            <div class="field full" id="addressWrap">
+                <label>Address *</label>
+                <textarea id="authAddress" required placeholder="Enter your full address"></textarea>
+            </div>
+
+            <div class="field full">
+                <label>Password *</label>
+                <input id="authPassword" type="password" minlength="4" required placeholder="Create password">
+            </div>
+
+            <div class="field full">
+                <button class="btn green" id="authSubmit">Create Account</button>
+            </div>
+        </form>
+
+        <p class="muted" style="margin-top:15px">
+            <span id="authSwitchText">Already registered?</span>
+            <a href="#" id="authSwitch">Login</a>
+        </p>
+    </div>
+</section>
+
+<!-- DASHBOARD -->
+<section id="dashboard" class="page">
+    <div class="heading">
+        <h2 id="welcome">Dashboard</h2>
+        <p class="muted" id="roleDescription"></p>
+    </div>
+
+    <div class="tabs" id="dashTabs">
+        <button class="tab active" onclick="tab('overview',this)">Overview</button>
+        <button class="tab donor-only" onclick="tab('addFood',this)">Add Food</button>
+        <button class="tab ngo-only" onclick="tab('available',this)">Food Notifications</button>
+        <button class="tab" onclick="tab('myItems',this)">My Activity</button>
+        <button class="tab" onclick="tab('communication',this)">Communication</button>
+        <button class="tab" onclick="tab('delivery',this)">Delivery Tracking</button>
+    </div>
+
+    <!-- OVERVIEW -->
+    <div id="overview" class="dashpanel">
+        <div class="stats">
+            <div class="stat">🍱<strong id="statTotal">0</strong><small>My Donations / Requests</small></div>
+            <div class="stat">🔔<strong id="statAvailable">0</strong><small>Available Food</small></div>
+            <div class="stat">🤝<strong id="statAccepted">0</strong><small>Accepted</small></div>
+            <div class="stat">🚚<strong id="statDelivered">0</strong><small>Delivered</small></div>
+        </div>
+        <div class="panel" style="margin-top:20px">
+            <h3>Welcome to FoodRescue</h3>
+            <p class="muted" id="overviewText">Help reduce food waste and support your community.</p>
+        </div>
+    </div>
+
+    <!-- ADD FOOD -->
+    <div id="addFood" class="dashpanel hide">
+        <div class="panel">
+            <h3>Add Surplus Food</h3>
+            <p class="muted">Enter food details to notify NGOs.</p>
+
+            <form id="foodForm" class="form">
+                <div class="field">
+                    <label>Food Name *</label>
+                    <input id="foodName" required placeholder="Vegetable Rice">
+                </div>
+
+                <div class="field">
+                    <label>Food Category *</label>
+                    <select id="foodCategory">
+                        <option>Cooked Meal</option>
+                        <option>Fruits & Vegetables</option>
+                        <option>Bakery</option>
+                        <option>Packaged Food</option>
+                        <option>Dairy</option>
+                        <option>Other</option>
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label>Quantity *</label>
+                    <input id="foodQty" required placeholder="50 meals">
+                </div>
+
+                <div class="field">
+                    <label>Prepared Date & Time *</label>
+                    <input id="foodPrepared" type="datetime-local" required>
+                </div>
+
+                <div class="field">
+                    <label>Expiry / Use-by Time *</label>
+                    <input id="foodExpiry" type="datetime-local" required>
+                </div>
+
+                <div class="field">
+                    <label>Pickup Deadline *</label>
+                    <input id="foodDeadline" type="datetime-local" required>
+                </div>
+
+                <div class="field full">
+                    <label>Food Pickup Location *</label>
+                    <button type="button" class="btn green" onclick="captureFoodLocation()">📍 Get Live Location</button>
+                    <p id="foodLocationStatus" class="muted">Location not selected.</p>
+                </div>
+
+                <div class="field full">
+                    <label>Ingredients / Allergens / Storage</label>
+                    <textarea id="foodNotes" placeholder="Enter ingredients, allergens and storage details"></textarea>
+                </div>
+
+                <div class="field full">
+                    <label class="muted">
+                        <input id="foodSafe" type="checkbox" required>
+                        I confirm that the food details are accurate.
+                    </label>
+                </div>
+
+                <div class="field full">
+                    <button class="btn green">Publish Food & Notify NGOs</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- NGO FOOD NOTIFICATIONS -->
+    <div id="available" class="dashpanel hide">
+        <div class="heading">
+            <h2>Food Availability Notifications</h2>
+            <p class="muted">Available food donations from donors.</p>
+        </div>
+        <div id="ngoFoodCards" class="cards"></div>
+    </div>
+
+    <!-- MY ACTIVITY -->
+    <div id="myItems" class="dashpanel hide">
+        <div class="heading"><h2 id="myItemsTitle">My Activity</h2></div>
+        <div id="myFoodCards" class="cards"></div>
+    </div>
+
+    <!-- COMMUNICATION -->
+    <div id="communication" class="dashpanel hide">
+        <div class="panel">
+            <h3>Donor and NGO Communication</h3>
+            <p class="muted">Select an accepted donation to view contact details and chat.</p>
+
+            <div class="field">
+                <label>Select Donation</label>
+                <select id="chatFood" onchange="renderChat()">
+                    <option value="">Select donation</option>
+                </select>
+            </div>
+
+            <div id="contactDetails"></div>
+
+            <div id="chatPanel" class="hide">
+                <div id="chatMessages" class="chatbox"></div>
+                <div class="chat-input">
+                    <input id="chatText" placeholder="Type your message...">
+                    <button class="btn green" onclick="sendChat()">Send</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- DELIVERY TRACKING -->
+    <div id="delivery" class="dashpanel hide">
+        <div class="panel">
+            <h3>Live Location & OTP Verification</h3>
+            <p class="muted">Capture the current delivery location and verify delivery.</p>
+
+            <div class="field">
+                <label>Select Donation</label>
+                <select id="deliveryFood" onchange="renderDelivery()">
+                    <option value="">Select donation</option>
+                </select>
+            </div>
+
+            <div id="deliveryDetails"></div>
+        </div>
+    </div>
+</section>
+
+<!-- PUBLIC FOOD -->
+<section id="food" class="page">
+    <div class="heading">
+        <h2>Food Availability</h2>
+        <p class="muted">Available food donations.</p>
+    </div>
+    <div id="publicFoodCards" class="cards"></div>
+</section>
+
+</main>
+
+<footer>
+    <div class="container">
+        <h3>FoodRescue</h3>
+        <p style="margin-top:8px">Share More. Waste Less. Feed Hope.</p>
+        <p style="margin-top:8px">FoodRescue Frontend Prototype</p>
+    </div>
+</footer>
+
+<div id="toast" class="toast"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+
+const read = key => JSON.parse(localStorage.getItem('foodrescue_'+key)||'[]');
+const write = (key,value) => localStorage.setItem('foodrescue_'+key,JSON.stringify(value));
+
+let users = read('users');
+let foods = read('foods');
+let currentUser = JSON.parse(sessionStorage.getItem('foodrescue_user')||'null');
+let authRole = 'donor';
+let authMode = 'register';
+let selectedFoodLocation = null;
+
+function toast(message){
+    $('toast').textContent=message;
+    $('toast').style.display='block';
+    clearTimeout(window.toastTimer);
+    window.toastTimer=setTimeout(()=>$('toast').style.display='none',3500);
+}
+
+function esc(value){
+    return String(value??'').replace(/[&<>"']/g,char=>({
+        '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+    }[char]));
+}
+
+function dateText(value){
+    return value?new Date(value).toLocaleString():'Not specified';
+}
+
+function page(id){
+    document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+    $(id).classList.add('active');
+    window.scrollTo(0,0);
+    if(id==='food')renderPublicFood();
+    if(id==='dashboard'&&currentUser)renderDashboard();
+}
+
+/* REGISTRATION AND LOGIN */
+function setAuth(role,mode){
+    authRole=role;
+    authMode=mode;
+
+    $('authTitle').textContent=(role==='donor'?'Donor ':'NGO ')+(mode==='register'?'Registration':'Login');
+
+    $('donorMode').classList.toggle('active',role==='donor');
+    $('ngoMode').classList.toggle('active',role==='ngo');
+
+    $('authNameWrap').classList.toggle('hide',mode==='login');
+    $('donorTypeWrap').classList.toggle('hide',mode==='login'||role==='ngo');
+
+    /* ADDRESS ONLY - NO REGISTRATION GPS */
+    $('addressWrap').classList.toggle('hide',mode==='login');
+    $('authAddress').required=mode==='register';
+    $('authName').required=mode==='register';
+
+    $('authSubmit').textContent=mode==='register'?'Create Account':'Login';
+    $('authSwitchText').textContent=mode==='register'?'Already registered? ':'New user? ';
+    $('authSwitch').textContent=mode==='register'?'Login':'Register';
+
+    $('authSwitch').onclick=e=>{
+        e.preventDefault();
+        setAuth(role,mode==='register'?'login':'register');
+    };
+}
+
+$('authForm').addEventListener('submit',e=>{
+    e.preventDefault();
+
+    users=read('users');
+
+    const email=$('authEmail').value.trim().toLowerCase();
+    const password=$('authPassword').value;
+
+    if(authMode==='register'){
+        if(users.some(u=>u.email===email&&u.role===authRole)){
+            toast('Email already registered. Please login.');
+            return;
+        }
+
+        const user={
+            id:String(Date.now()),
+            role:authRole,
+            name:$('authName').value.trim(),
+            email,
+            phone:$('authPhone').value.trim(),
+            password,
+            address:$('authAddress').value.trim(),
+            type:authRole==='donor'?$ ('authType').value:null
+        };
+
+        users.push(user);
+        write('users',users);
+
+        toast('Registration successful. Please login.');
+        setAuth(authRole,'login');
+        $('authEmail').value=email;
+        $('authPassword').value='';
+    }else{
+        const user=users.find(u=>
+            u.email===email&&u.password===password&&u.role===authRole
+        );
+
+        if(!user){
+            toast('Invalid login details or account type.');
+            return;
+        }
+
+        login(user);
+    }
+});
+
+function login(user){
+    currentUser=user;
+    sessionStorage.setItem('foodrescue_user',JSON.stringify(user));
+    $('logoutBtn').classList.remove('hide');
+
+    $('welcome').textContent='Welcome, '+user.name;
+    $('roleDescription').textContent=user.role==='donor'
+        ?'Donor Dashboard - Manage food donations.'
+        :'NGO Dashboard - Receive and accept food donations.';
+
+    document.querySelectorAll('.donor-only').forEach(el=>
+        el.classList.toggle('hide',user.role!=='donor')
+    );
+
+    document.querySelectorAll('.ngo-only').forEach(el=>
+        el.classList.toggle('hide',user.role!=='ngo')
+    );
+
+    $('overviewText').textContent=user.role==='donor'
+        ?'Add surplus food and coordinate with NGOs.'
+        :'View food availability, accept donations and coordinate delivery.';
+
+    $('myItemsTitle').textContent=user.role==='donor'
+        ?'My Food Donations':'My Accepted Requests';
+
+    page('dashboard');
+    tab('overview',document.querySelector('#dashTabs button'));
+}
+
+function logout(){
+    sessionStorage.removeItem('foodrescue_user');
+    currentUser=null;
+    $('logoutBtn').classList.add('hide');
+    page('home');
+    toast('Logged out successfully.');
+}
+
+function tab(id,button){
+    document.querySelectorAll('.dashpanel').forEach(el=>el.classList.add('hide'));
+    $(id).classList.remove('hide');
+
+    document.querySelectorAll('#dashTabs .tab').forEach(el=>el.classList.remove('active'));
+    if(button)button.classList.add('active');
+
+    renderDashboard();
+}
+
+/* GPS LOCATION */
+function getLocation(callback){
+    if(!navigator.geolocation){
+        toast('Location is not supported by this browser.');
+        return;
+    }
+
+    navigator.geolocation.getCurrentPosition(
+        position=>{
+            callback({
+                lat:position.coords.latitude,
+                lng:position.coords.longitude
+            });
+        },
+        ()=>toast('Please allow location permission.'),
+        {enableHighAccuracy:true,timeout:15000,maximumAge:0}
+    );
+}
+
+function mapLink(location){
+    if(!location)return '#';
+    return `https://www.google.com/maps?q=${location.lat},${location.lng}`;
+}
+
+function captureFoodLocation(){
+    getLocation(location=>{
+        selectedFoodLocation=location;
+        $('foodLocationStatus').textContent='✓ Pickup location captured successfully.';
+        toast('Pickup location captured.');
+    });
+}
+
+/* ADD FOOD */
+$('foodForm').addEventListener('submit',e=>{
+    e.preventDefault();
+
+    if(!currentUser||currentUser.role!=='donor')return;
+
+    if(!selectedFoodLocation){
+        toast('Please capture food pickup location.');
+        return;
+    }
+
+    const prepared=$('foodPrepared').value;
+    const expiry=$('foodExpiry').value;
+    const deadline=$('foodDeadline').value;
+    const now=new Date();
+
+    if(new Date(prepared)>now){
+        toast('Preparation time cannot be in the future.');
+        return;
+    }
+
+    if(new Date(expiry)<=now||new Date(expiry)<=new Date(prepared)){
+        toast('Please enter a valid expiry time.');
+        return;
+    }
+
+    if(new Date(deadline)<=now||new Date(deadline)>new Date(expiry)){
+        toast('Pickup deadline must be before expiry.');
+        return;
+    }
+
+    const food={
+        id:String(Date.now()),
+        donorId:currentUser.id,
+        donorName:currentUser.name,
+        donorPhone:currentUser.phone,
+        name:$('foodName').value.trim(),
+        category:$('foodCategory').value,
+        quantity:$('foodQty').value,
+        prepared,
+        expiry,
+        deadline,
+        pickupLocation:selectedFoodLocation,
+        notes:$('foodNotes').value.trim(),
+        status:'Available',
+        ngoId:null,
+        ngoName:null,
+        ngoPhone:null,
+        otp:null,
+        chat:[],
+        deliveryLocation:null
+    };
+
+    foods=read('foods');
+    foods.unshift(food);
+    write('foods',foods);
+
+    selectedFoodLocation=null;
+    $('foodLocationStatus').textContent='Location not selected.';
+    e.target.reset();
+
+    toast('Food added successfully. NGOs can now view the donation.');
+    renderDashboard();
+    tab('myItems',document.querySelectorAll('#dashTabs .tab')[3]);
+});
+
+/* ACCEPT FOOD */
+function acceptFood(id){
+    foods=read('foods');
+    const food=foods.find(f=>f.id===id);
+
+    if(!food||food.status!=='Available'){
+        toast('Food is no longer available.');
+        return;
+    }
+
+    if(new Date(food.expiry)<=new Date()){
+        toast('This food listing has expired.');
+        return;
+    }
+
+    food.status='Accepted';
+    food.ngoId=currentUser.id;
+    food.ngoName=currentUser.name;
+    food.ngoPhone=currentUser.phone;
+    food.otp=String(Math.floor(100000+Math.random()*900000));
+
+    write('foods',foods);
+    toast('Food accepted successfully. Communication is now available.');
+    renderDashboard();
+}
+
+/* DASHBOARD */
+function renderDashboard(){
+    if(!currentUser)return;
+
+    foods=read('foods');
+
+    const mine=foods.filter(f=>
+        currentUser.role==='donor'
+            ?f.donorId===currentUser.id
+            :f.ngoId===currentUser.id
+    );
+
+    $('statTotal').textContent=mine.length;
+    $('statAvailable').textContent=foods.filter(f=>
+        f.status==='Available'&&new Date(f.expiry)>new Date()
+    ).length;
+    $('statAccepted').textContent=mine.filter(f=>f.status==='Accepted').length;
+    $('statDelivered').textContent=mine.filter(f=>f.status==='Delivered').length;
+
+    renderNgoFood();
+    renderMyItems();
+    renderChatOptions();
+    renderDeliveryOptions();
+}
+
+/* NGO FOOD NOTIFICATIONS */
+function renderNgoFood(){
+    const element=$('ngoFoodCards');
+
+    if(currentUser.role!=='ngo'){
+        element.innerHTML='';
+        return;
+    }
+
+    const list=foods.filter(f=>
+        f.status==='Available'&&new Date(f.expiry)>new Date()
+    );
+
+    if(!list.length){
+        element.innerHTML='<div class="panel">No food notifications available.</div>';
+        return;
+    }
+
+    element.innerHTML=list.map(f=>`
+        <div class="food-card">
+            <div class="food-image">🍱</div>
+            <div class="food-content">
+                <span class="badge">New Availability</span>
+                <h3>${esc(f.name)}</h3>
+                <p>Donor: ${esc(f.donorName)}</p>
+                <p>Quantity: ${esc(f.quantity)}</p>
+                <p>Category: ${esc(f.category)}</p>
+                <p>Prepared: ${dateText(f.prepared)}</p>
+                <p>Expiry: ${dateText(f.expiry)}</p>
+                <p>Pickup: <a href="${mapLink(f.pickupLocation)}" target="_blank" rel="noopener">View Location</a></p>
+                <p>${esc(f.notes)}</p>
+                <button class="btn green" onclick="acceptFood('${f.id}')">Accept Food</button>
+            </div>
+        </div>
+    `).join('');
+}
+
+/* MY ACTIVITY */
+function renderMyItems(){
+    const mine=foods.filter(f=>
+        currentUser.role==='donor'
+            ?f.donorId===currentUser.id
+            :f.ngoId===currentUser.id
+    );
+
+    if(!mine.length){
+        $('myFoodCards').innerHTML='<div class="panel">No activity available.</div>';
+        return;
+    }
+
+    $('myFoodCards').innerHTML=mine.map(f=>`
+        <div class="food-card">
+            <div class="food-image">🥗</div>
+            <div class="food-content">
+                <span class="badge">${esc(f.status)}</span>
+                <h3>${esc(f.name)}</h3>
+                <p>Quantity: ${esc(f.quantity)}</p>
+                <p>Expiry: ${dateText(f.expiry)}</p>
+                <p>Pickup: <a href="${mapLink(f.pickupLocation)}" target="_blank" rel="noopener">View Map</a></p>
+                ${f.ngoName?`<p>Accepted by: ${esc(f.ngoName)}</p>`:''}
+            </div>
+        </div>
+    `).join('');
+}
+
+/* PUBLIC FOOD */
+function renderPublicFood(){
+    foods=read('foods');
+
+    const list=foods.filter(f=>
+        f.status==='Available'&&new Date(f.expiry)>new Date()
+    );
+
+    if(!list.length){
+        $('publicFoodCards').innerHTML='<div class="panel">No food available currently.</div>';
+        return;
+    }
+
+    $('publicFoodCards').innerHTML=list.map(f=>`
+        <div class="food-card">
+            <div class="food-image">🍲</div>
+            <div class="food-content">
+                <span class="badge">Available</span>
+                <h3>${esc(f.name)}</h3>
+                <p>Quantity: ${esc(f.quantity)}</p>
+                <p>Category: ${esc(f.category)}</p>
+                <p>Expiry: ${dateText(f.expiry)}</p>
+            </div>
+        </div>
+    `).join('');
+}
+
+/* CHAT */
+function renderChatOptions(){
+    const list=foods.filter(f=>
+        f.ngoId&&(f.donorId===currentUser.id||f.ngoId===currentUser.id)
+    );
+
+    const select=$('chatFood');
+    const old=select.value;
+
+    select.innerHTML='<option value="">Select donation</option>'+
+        list.map(f=>`<option value="${f.id}">${esc(f.name)}</option>`).join('');
+
+    if(list.some(f=>f.id===old))select.value=old;
+    renderChat();
+}
+
+function renderChat(){
+    const id=$('chatFood').value;
+    const food=foods.find(f=>f.id===id);
+
+    if(!food){
+        $('contactDetails').innerHTML='';
+        $('chatPanel').classList.add('hide');
+        return;
+    }
+
+    const donor=users.find(u=>u.id===food.donorId);
+    const ngo=users.find(u=>u.id===food.ngoId);
+
+    $('contactDetails').innerHTML=`
+        <div class="location-info">
+            <b>Food:</b> ${esc(food.name)}<br>
+            <b>Donor:</b> ${esc(donor?.name||food.donorName)}<br>
+            <b>Donor Phone:</b>
+            <a href="tel:${esc(donor?.phone||food.donorPhone)}">${esc(donor?.phone||food.donorPhone)}</a><br>
+            <b>NGO:</b> ${esc(ngo?.name||food.ngoName)}<br>
+            <b>NGO Phone:</b>
+            <a href="tel:${esc(ngo?.phone||food.ngoPhone)}">${esc(ngo?.phone||food.ngoPhone)}</a>
+        </div>
+    `;
+
+    $('chatPanel').classList.remove('hide');
+
+    $('chatMessages').innerHTML=(food.chat||[]).map(m=>`
+        <div class="message ${m.sender===currentUser.id?'mine':''}">
+            <b>${esc(m.name)}</b><br>
+            ${esc(m.text)}
+            <small>${esc(m.time)}</small>
+        </div>
+    `).join('')||'<p class="muted">No messages yet.</p>';
+
+    $('chatMessages').scrollTop=$('chatMessages').scrollHeight;
+}
+
+function sendChat(){
+    const id=$('chatFood').value;
+    const message=$('chatText').value.trim();
+
+    if(!id||!message)return;
+
+    foods=read('foods');
+    const food=foods.find(f=>f.id===id);
+    if(!food||!food.ngoId)return;
+
+    food.chat=food.chat||[];
+    food.chat.push({
+        sender:currentUser.id,
+        name:currentUser.name,
+        text:message,
+        time:new Date().toLocaleString()
+    });
+
+    write('foods',foods);
+    $('chatText').value='';
+    renderChat();
+}
+
+/* DELIVERY TRACKING */
+function renderDeliveryOptions(){
+    const list=foods.filter(f=>
+        f.ngoId&&(f.donorId===currentUser.id||f.ngoId===currentUser.id)
+    );
+
+    const select=$('deliveryFood');
+    const old=select.value;
+
+    select.innerHTML='<option value="">Select donation</option>'+
+        list.map(f=>`<option value="${f.id}">${esc(f.name)} - ${esc(f.status)}</option>`).join('');
+
+    if(list.some(f=>f.id===old))select.value=old;
+    renderDelivery();
+}
+
+function renderDelivery(){
+    const id=$('deliveryFood').value;
+    const food=foods.find(f=>f.id===id);
+
+    if(!food){
+        $('deliveryDetails').innerHTML='';
+        return;
+    }
+
+    let html=`
+        <div class="location-info">
+            <b>Food:</b> ${esc(food.name)}<br>
+            <b>Status:</b> ${esc(food.status)}<br>
+            <b>Pickup Location:</b>
+            <a href="${mapLink(food.pickupLocation)}" target="_blank" rel="noopener">View Donor Location</a>
+        </div>
+    `;
+
+    if(food.deliveryLocation){
+        html+=`
+            <p class="muted">Last location captured: ${esc(food.locationUpdated||'')}</p>
+            <iframe class="map" loading="lazy"
+                src="https://www.google.com/maps?q=${food.deliveryLocation.lat},${food.deliveryLocation.lng}&output=embed">
+            </iframe>
+        `;
+    }
+
+    if(food.status==='Accepted'){
+        html+=`
+            <button class="btn green" onclick="captureDeliveryLocation('${food.id}')">
+                📍 Live Location
+            </button>
+
+            <div class="location-info">
+                <b>OTP Verification</b><br>
+                Demo OTP: <b>${esc(food.otp)}</b><br>
+                Enter the recipient's OTP to complete delivery.
+            </div>
+
+            <div class="field">
+                <label>Enter OTP</label>
+                <input id="deliveryOtp" maxlength="6" inputmode="numeric" placeholder="Enter 6-digit OTP">
+            </div>
+
+            <button class="btn green" onclick="verifyDelivery('${food.id}')">
+                Verify OTP & Complete Delivery
+            </button>
+        `;
+    }
+
+    if(food.status==='Delivered'){
+        html+=`<div class="location-info">✓ OTP verified. Delivery completed successfully.</div>`;
+    }
+
+    $('deliveryDetails').innerHTML=html;
+}
+
+/* LIVE LOCATION BUTTON - TRACKING PAGE */
+function captureDeliveryLocation(id){
+    getLocation(location=>{
+        foods=read('foods');
+        const food=foods.find(f=>f.id===id);
+        if(!food)return;
+
+        food.deliveryLocation=location;
+        food.locationUpdated=new Date().toLocaleString();
+
+        write('foods',foods);
+        renderDelivery();
+        toast('Current location captured successfully.');
+    });
+}
+
+/* OTP VERIFICATION */
+function verifyDelivery(id){
+    const entered=$('deliveryOtp')?.value.trim();
+
+    foods=read('foods');
+    const food=foods.find(f=>f.id===id);
+
+    if(!food||food.status!=='Accepted')return;
+
+    if(entered!==food.otp){
+        toast('Incorrect OTP. Please try again.');
+        return;
+    }
+
+    food.status='Delivered';
+    food.otp=null;
+
+    write('foods',foods);
+    renderDashboard();
+    renderDelivery();
+    toast('OTP verified. Delivery completed!');
+}
+
+/* RESTORE LOGIN SESSION */
+if(currentUser){
+    const validUser=read('users').find(u=>
+        u.id===currentUser.id&&u.role===currentUser.role
+    );
+
+    if(validUser){
+        login(validUser);
+    }else{
+        currentUser=null;
+        sessionStorage.removeItem('foodrescue_user');
+    }
+}
+
+renderPublicFood();
+</script>
+
+</body>
+</html>
